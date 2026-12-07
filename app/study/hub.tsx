@@ -11,7 +11,8 @@ export default function Hub() {
     { n: 2, title: "Frameworks library", href: "/study/frameworks", ids: FRAMEWORKS.map((f) => "fw:" + f.slug), note: `${FRAMEWORKS.length} frameworks with steps, examples, and pitfalls.` },
     { n: 3, title: "Answer guides", href: "/study/guides/product-sense", ids: GUIDES.map((g) => "guide:" + g.slug), note: "How to answer each question type, with a model answer." },
     { n: 4, title: "PM glossary", href: "/study/glossary", ids: ["glossary"], note: "Searchable A to Z of key PM terms, filterable by pillar." },
-    { n: 5, title: "Cheat sheet", href: "/study/cheatsheet", ids: ["cheatsheet"], note: "One page to review the night before." },
+    { n: 5, title: "Resources", href: "/study/resources", ids: ["resources"], note: "Verified books, newsletters, podcasts, talks, practice tools and people to follow." },
+    { n: 6, title: "Cheat sheet", href: "/study/cheatsheet", ids: ["cheatsheet"], note: "One page to review the night before." },
   ];
   const all = steps.flatMap((s) => s.ids);
   const count = all.filter(has).length;
