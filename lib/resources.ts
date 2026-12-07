@@ -14,7 +14,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       { id: "b-decode", title: "Decode and Conquer", by: "Lewis C. Lin", url: "https://www.goodreads.com/book/show/20822143", note: "Frameworks for design and metrics questions, including CIRCLES and AARM." },
       { id: "b-inspired", title: "Inspired", by: "Marty Cagan", url: "https://www.goodreads.com/book/show/35249663-inspired", note: "How strong product teams discover and build products customers love." },
       { id: "b-cdh", title: "Continuous Discovery Habits", by: "Teresa Torres", url: "https://www.goodreads.com/book/show/58046715", note: "A weekly habit for talking to customers and choosing what to build." },
-      { id: "b-trap", title: "Escaping the Build Trap", by: "Melissa Perri", url: "https://www.oreilly.com/library/view/escaping-the-build/9781491973783/", note: "Why teams ship features without results, and how to focus on outcomes." },
     ],
   },
   {
@@ -26,8 +25,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       { id: "n-pt", title: "Product Talk", by: "Teresa Torres", url: "https://www.producttalk.org/", note: "Weekly articles on product discovery." },
       { id: "n-svpg", title: "SVPG", by: "Silicon Valley Product Group", url: "https://www.svpg.com/", note: "Articles and videos on the product operating model." },
       { id: "n-perri", title: "Melissa Perri's blog", by: "Melissa Perri", url: "https://melissaperri.com/blog", note: "Writing on product management and strategy." },
-      { id: "n-rekhi", title: "Sachin Rekhi", by: "Sachin Rekhi", url: "https://www.sachinrekhi.com/", note: "A Substack for product managers on craft in the age of AI." },
-      { id: "n-reforge", title: "Reforge blog", by: "Reforge", url: "https://www.reforge.com/blog/", note: "Articles on product, growth and AI leadership." },
     ],
   },
   {
@@ -44,7 +41,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
     title: "Videos and talks to watch",
     verb: "Watched",
     items: [
-      { id: "v-perri", title: "Escaping the Build Trap, talk", by: "Melissa Perri, Mind the Product", url: "https://mindtheproduct.com/escaping-build-trap-melissa-perri", note: "The core idea of the book in a 44 minute talk." },
       { id: "v-pt", title: "Product Talk on YouTube", by: "Teresa Torres", url: "https://www.youtube.com/@producttalkvideos", note: "Videos on continuous discovery and opportunity solution trees." },
     ],
   },
@@ -55,8 +51,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
     items: [
       { id: "t-aced", title: "Aced question bank (formerly Exponent)", url: "https://www.aced.io/questions?role=pm", note: "About 2,000 product manager questions with answers, across many companies." },
       { id: "t-exp", title: "Exponent PM mock interviews", url: "https://www.tryexponent.com/practice/product-management-mock-interviews", note: "Practice with peers, plus an AI interviewer." },
-      { id: "t-pramp", title: "Pramp", url: "https://www.pramp.com/", note: "Free live mock interviews with peers. Now hosted on Aced Practice." },
-      { id: "t-pmi", title: "The PM Interview", url: "https://thepminterview.com/", note: "Sample questions sorted by category." },
       { id: "t-igo", title: "IGotAnOffer PM interview guides", url: "https://igotanoffer.com/en/advice/role/product-manager", note: "Company guides covering process and sample questions, including Databricks." },
     ],
   },
