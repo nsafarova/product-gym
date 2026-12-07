@@ -5,14 +5,15 @@ export default function Home() {
     <>
       <section className="hero">
         <span className="pill">Free · no sign up</span>
-        <h1 style={{ marginTop: 12 }}>Practice PM interviews. Get scored, not just chatted at.</h1>
+        <h1 style={{ marginTop: 12 }}>Learn it, practice it, then mock it.</h1>
         <p className="lead">
-          Answer real product manager questions and get a score on five criteria, specific tips, and a stronger sample answer.
+          Study the process, frameworks, and answer guides. Then answer real product manager questions in single drills or full mock interviews and get a score on five criteria, specific tips, and a stronger sample answer.
           Ten minutes a day is enough to see your weak spots shrink.
         </p>
         <div className="row">
-          <a className="btn" href="/interview">Start a mock interview</a>
-          <a className="btn ghost" href="/learn">See the roadmap</a>
+          <a className="btn" href="/study">Start studying</a>
+          <a className="btn ghost" href="/interview">Practice a question</a>
+          <a className="btn ghost" href="/mock">Run a mock</a>
         </div>
       </section>
 

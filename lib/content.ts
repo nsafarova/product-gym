@@ -1,4 +1,4 @@
-export type QType = "product" | "metrics" | "behavioral";
+export type QType = "product" | "metrics" | "behavioral" | "strategy" | "execution";
 
 export type Question = {
   id: string;
@@ -12,6 +12,8 @@ export const TYPE_LABEL: Record<QType, string> = {
   product: "Product sense",
   metrics: "Metrics",
   behavioral: "Behavioral",
+  strategy: "Strategy",
+  execution: "Execution",
 };
 
 export const CRITERIA = [
@@ -120,6 +122,16 @@ export const QUESTIONS: Question[] = [
   { id: "m9", type: "metrics", level: 3, prompt: "Notification opt outs doubled after a release. How do you respond?", hint: "Diagnose the cause, weigh engagement against trust, propose a fix." },
   { id: "m10", type: "metrics", level: 3, prompt: "How would you decide whether to launch a feature that helps some users but slows the app for others?", hint: "Quantify the benefit and the cost, segment users, and set a launch rule." },
   { id: "m11", type: "metrics", level: 3, prompt: "What would you track to know if a new search feature is actually helping people find what they need?", hint: "Think success rate, effort to find, and signs of failure like repeat searches." },
+  { id: "s1", type: "strategy", level: 2, prompt: "Should Spotify launch its own video platform to compete with YouTube?", hint: "Start with Spotify's goal and strengths, weigh options, and recommend one." },
+  { id: "s2", type: "strategy", level: 2, prompt: "Netflix is thinking about adding live sports. Should it?", hint: "Consider cost, audience fit, and what Netflix can uniquely do." },
+  { id: "s3", type: "strategy", level: 3, prompt: "How would you compete with TikTok if you were the PM for a new short video app?", hint: "Pick a wedge: an underserved segment or a different job to be done." },
+  { id: "s4", type: "strategy", level: 3, prompt: "A ride sharing company is considering entering grocery delivery. What would you recommend?", hint: "Compare launching, partnering, and staying focused. Include a pilot." },
+  { id: "s5", type: "strategy", level: 3, prompt: "Should Google charge for a premium version of Maps?", hint: "Think about who would pay, what is free, and the effect on the ad business." },
+  { id: "e1", type: "execution", level: 2, prompt: "You have three feature ideas and one engineering team for the quarter. How do you decide what to build?", hint: "Use a simple scoring method, then check strategy fit and risk." },
+  { id: "e2", type: "execution", level: 2, prompt: "Your launch is two weeks away and a key feature is behind schedule. What do you do?", hint: "Diagnose the cause, list options, protect the goal, and communicate early." },
+  { id: "e3", type: "execution", level: 3, prompt: "An experiment raises engagement by 4% but lowers revenue per user by 2%. Do you ship it?", hint: "Check significance, segment, compare to guardrails, and set a rule." },
+  { id: "e4", type: "execution", level: 3, prompt: "A critical bug is found the day before launch. Walk me through your response.", hint: "Assess severity, options, who to tell, and a plan to prevent it next time." },
+  { id: "e5", type: "execution", level: 3, prompt: "Engineering says a feature will take six months, but sales wants it in six weeks. What do you do?", hint: "Find the real need, offer a smaller version, and align expectations." },
 ];
 
 export function questionsForLevel(level: number) {
