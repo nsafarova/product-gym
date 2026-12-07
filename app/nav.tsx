@@ -1,0 +1,26 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/learn", label: "Roadmap" },
+  { href: "/interview", label: "Interview" },
+  { href: "/progress", label: "Progress" },
+];
+
+export default function Nav() {
+  const path = usePathname();
+  return (
+    <nav className="nav" aria-label="Main">
+      {LINKS.map((l) => {
+        const on = l.href === "/" ? path === "/" : path.startsWith(l.href);
+        return (
+          <a key={l.href} href={l.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+            {l.label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
