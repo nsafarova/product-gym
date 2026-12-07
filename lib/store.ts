@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "./supabase";
 
 export type Attempt = {
   id: string;
@@ -18,7 +20,7 @@ export type Attempt = {
 
 const KEY = "pmpq.attempts.v1";
 
-function read(): Attempt[] {
+function readLocal(): Attempt[] {
   try {
     const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as Attempt[]) : [];
@@ -27,24 +29,121 @@ function read(): Attempt[] {
   }
 }
 
+function writeLocal(list: Attempt[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+type Row = {
+  id: string;
+  question_id: string;
+  prompt: string;
+  type: string;
+  answer: string;
+  scores: Record<string, number>;
+  total: number;
+  tips: string[];
+  sample: string;
+  mode: string;
+  created_at: string;
+};
+
+const toRow = (a: Attempt) => ({
+  id: a.id,
+  question_id: a.questionId,
+  prompt: a.prompt,
+  type: a.type,
+  answer: a.answer,
+  scores: a.scores,
+  total: a.total,
+  tips: a.tips,
+  sample: a.sample,
+  mode: a.mode,
+  created_at: a.at,
+});
+
+const fromRow = (r: Row): Attempt => ({
+  id: r.id,
+  questionId: r.question_id,
+  prompt: r.prompt,
+  type: r.type,
+  answer: r.answer,
+  scores: r.scores,
+  total: r.total,
+  tips: r.tips ?? [],
+  sample: r.sample ?? "",
+  mode: r.mode === "ai" ? "ai" : "demo",
+  at: r.created_at,
+});
+
+const byNewest = (a: Attempt, b: Attempt) => (a.at < b.at ? 1 : -1);
+
+// Merge local guest attempts with the signed in account, then upload any that are missing remotely.
+async function syncWithAccount(): Promise<Attempt[]> {
+  const local = readLocal();
+  if (!supabase) return local;
+  const { data, error } = await supabase
+    .from("gym_attempts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) return local;
+
+  const remote = (data as Row[]).map(fromRow);
+  const remoteIds = new Set(remote.map((a) => a.id));
+  const missing = local.filter((a) => !remoteIds.has(a.id));
+  if (missing.length) {
+    await supabase.from("gym_attempts").upsert(missing.map(toRow), { onConflict: "id" });
+  }
+  const merged = [...remote, ...missing].sort(byNewest);
+  writeLocal(merged);
+  return merged;
+}
+
 export function useAttempts() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [ready, setReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    setAttempts(read());
+    setAttempts(readLocal());
     setReady(true);
+    if (!supabase) return;
+
+    let alive = true;
+    const handle = async (u: User | null) => {
+      if (!alive) return;
+      setUser(u);
+      if (u) {
+        const merged = await syncWithAccount();
+        if (alive) setAttempts(merged);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => handle(data.session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      handle(session?.user ?? null);
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  const add = useCallback((a: Attempt) => {
-    const next = [a, ...read()];
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable */
-    }
-    setAttempts(next);
-  }, []);
+  const add = useCallback(
+    (a: Attempt) => {
+      const next = [a, ...readLocal()];
+      writeLocal(next);
+      setAttempts(next);
+      if (supabase && user) {
+        void supabase.from("gym_attempts").upsert(toRow(a), { onConflict: "id" });
+      }
+    },
+    [user]
+  );
 
   const clear = useCallback(() => {
     try {
@@ -53,9 +152,12 @@ export function useAttempts() {
       /* ignore */
     }
     setAttempts([]);
-  }, []);
+    if (supabase && user) {
+      void supabase.from("gym_attempts").delete().eq("user_id", user.id);
+    }
+  }, [user]);
 
-  return { attempts, add, clear, ready };
+  return { attempts, add, clear, ready, user, cloud: Boolean(supabase) };
 }
 
 export function dayKey(iso: string) {

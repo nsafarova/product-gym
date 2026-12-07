@@ -4,7 +4,7 @@ import { CRITERIA, TYPE_LABEL, type QType } from "@/lib/content";
 import { useAttempts, streak, xp } from "@/lib/store";
 
 export default function Progress() {
-  const { attempts, clear, ready } = useAttempts();
+  const { attempts, clear, ready, user, cloud } = useAttempts();
 
   if (!ready) return <p className="muted" style={{ paddingTop: 40 }}>Loading…</p>;
 
@@ -107,7 +107,13 @@ export default function Progress() {
             Reset progress
           </button>
         </div>
-        <p className="small muted">Progress is saved in this browser. Accounts and sync come next.</p>
+        {user ? (
+          <p className="small muted">Synced to your account ({user.email}).</p>
+        ) : cloud ? (
+          <p className="small muted">Saved in this browser only. <a href="/account" style={{ color: "var(--accent)", fontWeight: 600 }}>Sign in</a> to keep it across devices.</p>
+        ) : (
+          <p className="small muted">Progress is saved in this browser.</p>
+        )}
       </section>
     </>
   );

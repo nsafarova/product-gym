@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/learn", label: "Roadmap" },
   { href: "/interview", label: "Interview" },
   { href: "/progress", label: "Progress" },
+  { href: "/account", label: "Account" },
 ];
 
 export default function Nav() {
