@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { useStudy } from "@/lib/study";
+import { useAttempts } from "@/lib/store";
+import { levelFor, points } from "@/lib/badges";
 
 export default function Account() {
   const [user, setUser] = useState<User | null>(null);
@@ -11,6 +14,8 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const study = useStudy();
+  const { attempts } = useAttempts();
 
   useEffect(() => {
     if (!supabase) {
@@ -45,19 +50,30 @@ export default function Account() {
 
   if (!loaded) return <p className="muted" style={{ paddingTop: 40 }}>Loading…</p>;
 
-  return (
-    <section className="hero">
-      <h1>Account</h1>
+  const lv = levelFor(points(study.done, attempts));
 
+  return (
+    <div style={{ maxWidth: 460, margin: "0 auto", paddingTop: 28 }}>
       {!supabase && (
-        <p className="lead">Accounts are not configured on this site yet. You can keep practicing as a guest.</p>
+        <div className="card">
+          <h1 style={{ fontSize: "1.5rem" }}>Guest mode</h1>
+          <p className="muted" style={{ margin: 0 }}>Accounts are not set up on this site yet. Your progress is saved in this browser.</p>
+        </div>
       )}
 
       {supabase && user && (
-        <div className="card" style={{ maxWidth: 480 }}>
-          <p style={{ marginTop: 0 }}>Signed in as <b>{user.email}</b></p>
-          <p className="muted small">Your answers sync to your account, so your progress follows you across devices.</p>
-          <div className="row">
+        <div className="card" style={{ textAlign: "center", padding: 24 }}>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--accent)", color: "#fff", display: "grid", placeItems: "center", fontSize: "1.4rem", fontWeight: 700, margin: "0 auto 10px" }}>
+            {(user.email ?? "?")[0].toUpperCase()}
+          </div>
+          <b>{user.email}</b>
+          <p className="small muted" style={{ margin: "4px 0 16px" }}>Progress is saved to your account on every device.</p>
+          <div className="row" style={{ justifyContent: "center", gap: 10, marginBottom: 16 }}>
+            <span className="pill">Level: {lv.level.name}</span>
+            <span className="pill">{attempts.length} answers</span>
+            <span className="pill">{study.done.length} pages read</span>
+          </div>
+          <div className="row" style={{ justifyContent: "center" }}>
             <a className="btn" href="/progress">View progress</a>
             <button className="btn ghost" onClick={signOut}>Sign out</button>
           </div>
@@ -65,32 +81,36 @@ export default function Account() {
       )}
 
       {supabase && !user && (
-        <div className="card" style={{ maxWidth: 480 }}>
-          <p className="lead" style={{ fontSize: "1rem", marginTop: 0 }}>
-            Sign in to save your progress across devices. Answers you already gave as a guest move into your account.
-          </p>
+        <div className="card" style={{ padding: 24 }}>
           {sent ? (
-            <p style={{ margin: 0 }}>Check your email for a sign in link. You can close this tab.</p>
+            <>
+              <h1 style={{ fontSize: "1.5rem" }}>Check your inbox</h1>
+              <p style={{ marginBottom: 8 }}>We sent a sign in link to <b>{email}</b>. Tap it and you're in.</p>
+              <p className="small muted">Nothing there? Look in spam, or <button onClick={() => setSent(false)} style={{ all: "unset", cursor: "pointer", color: "var(--link)", fontWeight: 600 }}>use a different email</button>.</p>
+            </>
           ) : (
             <>
-              <label htmlFor="email" className="small muted">Email</label>
+              <h1 style={{ fontSize: "1.5rem" }}>Save your progress</h1>
+              <p className="muted">Sign in to keep your answers, reading, and badges on every device. No password, just a link in your email. New here? The same link creates your account. What you did as a guest moves over.</p>
               <input
                 id="email"
                 type="email"
+                aria-label="Email"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && email.includes("@") && sendLink()}
                 placeholder="you@example.com"
-                style={{ width: "100%", padding: 12, margin: "6px 0 12px", font: "inherit", border: "1.5px solid var(--line)", borderRadius: 12 }}
+                style={{ width: "100%", padding: 12, margin: "0 0 12px", font: "inherit", background: "var(--card)", color: "var(--ink)", border: "1.5px solid var(--line)", borderRadius: 12 }}
               />
               {error && <p className="err" role="alert">{error}</p>}
-              <button className="btn" onClick={sendLink} disabled={busy || !email.includes("@")}>
-                {busy ? "Sending…" : "Email me a sign in link"}
+              <button className="btn" style={{ width: "100%" }} onClick={sendLink} disabled={busy || !email.includes("@")}>
+                {busy ? "Sending…" : "Email me a link"}
               </button>
             </>
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }
