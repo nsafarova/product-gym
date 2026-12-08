@@ -105,3 +105,19 @@ ul.clean li { margin-bottom: 6px; }
   .stop { width: 78%; }
   .stop.right { margin-left: 22%; }
 }
+
+.btn.done { background: #1a7f56; }
+.pill.done-pill { background: #1a7f56; color: #fff; }
+a.pill, button.pill { padding: 8px 14px; }
+p.small > a.muted { display: inline-block; padding: 8px 0; }
+
+/* Level up */
+.lu-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(36, 48, 86, .45); display: grid; place-items: center; padding: 18px; }
+.lu-card { position: relative; background: var(--card); border-radius: 18px; padding: 28px 22px; max-width: 380px; width: 100%; text-align: center; border: 1px solid var(--line); }
+.lu-badge { width: 64px; height: 64px; border-radius: 50%; background: var(--highlight); color: #3A1D0F; font-size: 1.8rem; font-weight: 800; display: grid; place-items: center; margin: 0 auto; box-shadow: 0 0 0 8px var(--accent-soft); }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: pg-fall linear forwards; }
+@keyframes pg-fall { to { top: 105%; margin-left: 40px; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+.field { width: 100%; padding: 10px 12px; margin: 4px 0 10px; font: inherit; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; }

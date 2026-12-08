@@ -92,7 +92,7 @@ export default function Interview() {
   return (
     <section style={{ paddingTop: 32 }}>
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <span className="pill">{TYPE_LABEL[q.type]} · Level {q.level}</span>
+        <span className="pill">{TYPE_LABEL[q.type]}</span>
         {!result && (
           <span className="timer" aria-live="off" style={{ color: left === 0 ? "var(--bad)" : undefined }}>
             {mmss}
@@ -118,7 +118,7 @@ export default function Interview() {
               {loading ? "Scoring…" : "Submit for scoring"}
             </button>
             <button className="btn ghost" onClick={next} disabled={loading}>Skip question</button>
-            <span className="small muted">{answer.trim().split(/\s+/).filter(Boolean).length} words</span>
+            <span className="small muted">{answer.trim().length < 20 ? "Write a few sentences to submit" : `${answer.trim().split(/\s+/).filter(Boolean).length} words`}</span>
           </div>
         </>
       )}
@@ -127,7 +127,7 @@ export default function Interview() {
         <div style={{ marginTop: 20 }}>
           {result.mode === "demo" && (
             <div className="banner">
-              Demo scoring is on: scores come from simple checks, not an AI coach. Add an <code>ANTHROPIC_API_KEY</code> to enable real feedback.
+              Quick scoring is on: scores come from simple keyword checks, not an AI coach.
             </div>
           )}
           <div className="card">

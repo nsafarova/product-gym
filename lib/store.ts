@@ -32,6 +32,7 @@ function readLocal(): Attempt[] {
 function writeLocal(list: Attempt[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event("pg-progress"));
   } catch {
     /* storage unavailable */
   }

@@ -43,6 +43,13 @@ export default function Account() {
     else setSent(true);
   }
 
+  async function google() {
+    if (!supabase) return;
+    setError("");
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/progress` } });
+    if (error) setError(error.message);
+  }
+
   async function signOut() {
     await supabase?.auth.signOut();
     setSent(false);
@@ -92,6 +99,12 @@ export default function Account() {
             <>
               <h1 style={{ fontSize: "1.5rem" }}>Save your progress</h1>
               <p className="muted">Sign in to keep your answers, reading, and badges on every device. No password, just a link in your email. New here? The same link creates your account. What you did as a guest moves over.</p>
+              {process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1" && (
+                <>
+                  <button className="btn ghost" style={{ width: "100%" }} onClick={google}>Continue with Google</button>
+                  <p className="small muted" style={{ textAlign: "center", margin: "12px 0" }}>or use email</p>
+                </>
+              )}
               <input
                 id="email"
                 type="email"

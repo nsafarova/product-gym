@@ -1,6 +1,8 @@
 import { PROCESS } from "@/lib/guides";
 import MarkRead from "../mark-read";
 
+export const metadata = { title: "How PM interviews work" };
+
 export default function Process() {
   return (
     <>

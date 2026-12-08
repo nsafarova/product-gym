@@ -116,7 +116,7 @@ export default function Mock() {
               <h2>{f.name}</h2>
               <p className="muted small">{f.blurb}</p>
               <p className="small muted">{Math.round(f.secs / 60)} min per question</p>
-              <button className="btn" onClick={() => start(f)}>Start</button>
+              <button className="btn" onClick={() => start(f)} aria-label={`Start ${f.name}`}>Start</button>
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function Mock() {
         <span className="pill">{fmt.name} complete</span>
         <h1 style={{ marginTop: 10 }}>Average {avg.toFixed(1)} / 25</h1>
         <p className="lead muted">{band}</p>
-        {demo && <div className="banner">Demo scoring is on: scores come from simple checks, not an AI coach.</div>}
+        {demo && <div className="banner">Quick scoring is on: scores come from simple keyword checks, not an AI coach.</div>}
 
         <div className="grid">
           <div className="card"><b>Weakest area</b><p className="small" style={{ margin: "6px 0 0" }}>{weakest.c.label}: {weakest.avg.toFixed(1)} / 5. {weakest.c.help}</p></div>

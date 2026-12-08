@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Nav from "./nav";
+import LevelUp from "./level-up";
 
 export const metadata: Metadata = {
-  title: "Product Gym",
+  title: { default: "Product Gym", template: "%s · Product Gym" },
   description: "Practice real product manager interview questions and get scored feedback on a clear rubric.",
 };
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="wrap">{children}</main>
+        <LevelUp />
       </body>
     </html>
   );

@@ -16,6 +16,7 @@ function read(): string[] {
 function write(list: string[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event("pg-progress"));
   } catch {}
 }
 

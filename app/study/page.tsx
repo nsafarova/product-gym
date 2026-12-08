@@ -1,5 +1,7 @@
 import Hub from "./hub";
 
+export const metadata = { title: "Study" };
+
 export default function Study() {
   return (
     <>

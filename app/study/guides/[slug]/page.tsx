@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { GUIDES, getGuide } from "@/lib/guides";
 import { getFramework } from "@/lib/frameworks";
 import MarkRead from "../../mark-read";
+import ReadBadge from "../../read-badge";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -18,7 +19,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <div className="row" style={{ gap: 6, marginBottom: 12 }}>
         {GUIDES.map((x) => (
           <a key={x.slug} href={`/study/guides/${x.slug}`} className={"pill"} style={x.slug === g.slug ? { background: "var(--accent)", color: "#fff" } : undefined}>
-            {x.title.replace(" Answers", "")}
+            <ReadBadge id={"guide:" + x.slug} compact />{x.title.replace(" Answers", "")}
           </a>
         ))}
       </div>

@@ -1,6 +1,8 @@
 import { CHEATSHEET } from "@/lib/guides";
 import MarkRead from "../mark-read";
 
+export const metadata = { title: "Cheat sheet" };
+
 export default function Cheat() {
   return (
     <>

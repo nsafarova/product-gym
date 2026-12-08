@@ -1,5 +1,8 @@
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { TYPE_LABEL } from "@/lib/content";
+import ReadBadge from "../read-badge";
+
+export const metadata = { title: "Frameworks" };
 
 export default function Frameworks() {
   return (
@@ -10,7 +13,7 @@ export default function Frameworks() {
       <div className="grid">
         {FRAMEWORKS.map((f) => (
           <a key={f.slug} href={`/study/frameworks/${f.slug}`} className="card link">
-            <h3>{f.name}</h3>
+            <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}><h3>{f.name}</h3><ReadBadge id={"fw:" + f.slug} /></div>
             <p className="small muted">{f.tagline}</p>
             <div className="row" style={{ gap: 6 }}>
               {f.useFor.map((t) => <span key={t} className="pill">{TYPE_LABEL[t]}</span>)}
