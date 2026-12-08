@@ -16,6 +16,7 @@ export type Attempt = {
   sample: string;
   mode: "ai" | "demo";
   at: string;
+  note?: string;
 };
 
 const KEY = "pmpq.attempts.v1";
@@ -50,6 +51,7 @@ type Row = {
   sample: string;
   mode: string;
   created_at: string;
+  note?: string | null;
 };
 
 const toRow = (a: Attempt) => ({
@@ -64,6 +66,7 @@ const toRow = (a: Attempt) => ({
   sample: a.sample,
   mode: a.mode,
   created_at: a.at,
+  note: a.note ?? "",
 });
 
 const fromRow = (r: Row): Attempt => ({
@@ -78,6 +81,7 @@ const fromRow = (r: Row): Attempt => ({
   sample: r.sample ?? "",
   mode: r.mode === "ai" ? "ai" : "demo",
   at: r.created_at,
+  note: r.note ?? "",
 });
 
 const byNewest = (a: Attempt, b: Attempt) => (a.at < b.at ? 1 : -1);
@@ -146,6 +150,16 @@ export function useAttempts() {
     [user]
   );
 
+  const setNote = useCallback(
+    (id: string, note: string) => {
+      const list = readLocal().map((a) => (a.id === id ? { ...a, note } : a));
+      writeLocal(list);
+      setAttempts(list);
+      if (supabase && user) void supabase.from("gym_attempts").update({ note }).eq("id", id).eq("user_id", user.id);
+    },
+    [user]
+  );
+
   const clear = useCallback(() => {
     try {
       localStorage.removeItem(KEY);
@@ -158,7 +172,7 @@ export function useAttempts() {
     }
   }, [user]);
 
-  return { attempts, add, clear, ready, user, cloud: Boolean(supabase) };
+  return { attempts, add, setNote, clear, ready, user, cloud: Boolean(supabase) };
 }
 
 export function dayKey(iso: string) {

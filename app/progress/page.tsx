@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { CRITERIA, TYPE_LABEL, type QType } from "@/lib/content";
-import { useAttempts, streak, xp } from "@/lib/store";
+import { useAttempts, streak, xp, type Attempt } from "@/lib/store";
 import { useStudy } from "@/lib/study";
 import { badges, levelFor, points, LEVELS } from "@/lib/badges";
 
 export default function Progress() {
-  const { attempts, clear, ready, user, cloud } = useAttempts();
+  const { attempts, setNote, clear, ready, user, cloud } = useAttempts();
+  const [showAll, setShowAll] = useState(false);
   const study = useStudy();
 
   if (!ready || !study.ready) return <p className="muted" style={{ paddingTop: 40 }}>Loading…</p>;
@@ -132,21 +134,16 @@ export default function Progress() {
         </ul>
       </div>
 
-      {badgeBlock}
-
       <section style={{ marginTop: 24 }}>
         <h2>History</h2>
-        <div className="card">
-          {attempts.slice(0, 20).map((a) => (
-            <div className="attempt" key={a.id}>
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <b>{a.total} / 25</b>
-                <span className="small muted">{new Date(a.at).toLocaleDateString()}</span>
-              </div>
-              <p className="small" style={{ margin: "4px 0 0" }}>{a.prompt}</p>
-            </div>
-          ))}
-        </div>
+        <p className="muted small">Open any answer to reread it, see the feedback, and write what you would change.</p>
+        {attempts.slice(0, showAll ? attempts.length : 15).map((a) => {
+          const older = attempts.find((x) => x.questionId === a.questionId && x.at < a.at);
+          return <HistoryItem key={a.id} a={a} prev={older} setNote={setNote} />;
+        })}
+        {attempts.length > 15 && !showAll && (
+          <button className="btn ghost" onClick={() => setShowAll(true)}>Show all {attempts.length}</button>
+        )}
         <div className="row" style={{ marginTop: 16 }}>
           <a className="btn" href="/interview">Practice again</a>
           <button
@@ -166,6 +163,66 @@ export default function Progress() {
           <p className="small muted">Progress is saved in this browser.</p>
         )}
       </section>
+
+      {badgeBlock}
     </>
+  );
+}
+
+function HistoryItem({ a, prev, setNote }: { a: Attempt; prev?: Attempt; setNote: (id: string, note: string) => void }) {
+  const [note, setLocal] = useState(a.note ?? "");
+  const diff = prev ? a.total - prev.total : null;
+  return (
+    <details className="card" style={{ marginBottom: 10 }}>
+      <summary style={{ cursor: "pointer", listStyle: "none" }}>
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+          <span>
+            <b>{a.total} / 25</b>
+            {diff !== null && diff !== 0 && (
+              <span className="small" style={{ marginLeft: 8, color: diff > 0 ? "#1a7f56" : "var(--bad)" }}>
+                {diff > 0 ? "+" : ""}{diff} vs last try
+              </span>
+            )}
+            {a.note ? <span className="pill" style={{ marginLeft: 8 }}>Note</span> : null}
+          </span>
+          <span className="small muted">{new Date(a.at).toLocaleDateString()}</span>
+        </div>
+        <p className="small" style={{ margin: "4px 0 0" }}>{a.prompt}</p>
+      </summary>
+      <div style={{ marginTop: 12 }}>
+        <h3>Your answer</h3>
+        <p className="small" style={{ whiteSpace: "pre-wrap" }}>{a.answer}</p>
+        <h3>Scores</h3>
+        {CRITERIA.map((c) => (
+          <div className="crit" key={c.key}>
+            <div className="crit-top"><span>{c.label}</span><span>{a.scores[c.key] ?? 1} / 5</span></div>
+            <div className="bar"><i style={{ width: `${((a.scores[c.key] ?? 1) / 5) * 100}%` }} /></div>
+          </div>
+        ))}
+        {a.tips.length > 0 && (
+          <>
+            <h3 style={{ marginTop: 12 }}>What to improve</h3>
+            <ul className="small">{a.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+          </>
+        )}
+        {a.sample && (
+          <>
+            <h3>A stronger answer</h3>
+            <p className="small">{a.sample}</p>
+          </>
+        )}
+        <h3>What I would change</h3>
+        <textarea
+          style={{ minHeight: 80 }}
+          value={note}
+          placeholder="Write one thing to do differently next time."
+          onChange={(e) => setLocal(e.target.value)}
+          onBlur={() => note !== (a.note ?? "") && setNote(a.id, note)}
+        />
+        <div className="row" style={{ marginTop: 10 }}>
+          <a className="btn" href={`/interview?q=${a.questionId}`}>Try this question again</a>
+        </div>
+      </div>
+    </details>
   );
 }
