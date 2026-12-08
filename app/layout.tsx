@@ -16,7 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="header">
           <div className="header-in">
             <a href="/" className="logo">
-              Product <span>Gym</span>
+              <img src="/logo.svg" alt="" width={30} height={30} />
+              <b>Product <span>Gym</span></b>
             </a>
             <Nav />
           </div>

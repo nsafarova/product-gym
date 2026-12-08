@@ -2,19 +2,66 @@
 
 import { CRITERIA, TYPE_LABEL, type QType } from "@/lib/content";
 import { useAttempts, streak, xp } from "@/lib/store";
+import { useStudy } from "@/lib/study";
+import { badges, levelFor, points, LEVELS } from "@/lib/badges";
 
 export default function Progress() {
   const { attempts, clear, ready, user, cloud } = useAttempts();
+  const study = useStudy();
 
-  if (!ready) return <p className="muted" style={{ paddingTop: 40 }}>Loading…</p>;
+  if (!ready || !study.ready) return <p className="muted" style={{ paddingTop: 40 }}>Loading…</p>;
+
+  const pts = points(study.done, attempts);
+  const lv = levelFor(pts);
+  const bl = badges(study.done, attempts);
+  const earned = bl.filter((b) => b.earned).length;
+
+  const levelBlock = (
+    <>
+      <div className="card" style={{ marginBottom: 12 }}>
+        <p className="small muted" style={{ margin: 0 }}>Level {lv.index + 1} of {LEVELS.length}</p>
+        <h2 style={{ margin: "2px 0 4px" }}>{lv.level.name}</h2>
+        <p className="muted small">{lv.level.note}</p>
+        <div className="bar"><i style={{ width: `${lv.pct}%` }} /></div>
+        <p className="small muted" style={{ margin: "8px 0 0" }}>
+          {lv.next ? `${lv.toNext} points to ${lv.next.name}. ` : ""}
+          {pts} points total. Reading a page is 10 points, a practice answer is worth four times its score.
+        </p>
+      </div>
+    </>
+  );
+  const badgeBlock = (
+    <section style={{ marginTop: 24 }}>
+      <h2>Badges</h2>
+      <p className="muted small">{earned} of {bl.length} earned</p>
+      <div className="grid">
+        {bl.map((b) => (
+          <div key={b.id} className="card" style={{ opacity: b.earned ? 1 : 0.55, padding: 14 }}>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <b>{b.name}</b>
+              <span className="pill" style={b.earned ? { background: "var(--good)", color: "#fff" } : undefined}>{b.earned ? "Earned" : "Locked"}</span>
+            </div>
+            <p className="small muted" style={{ margin: "6px 0 0" }}>{b.how}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 
   if (!attempts.length) {
     return (
-      <section className="hero">
-        <h1>Your progress</h1>
-        <p className="lead">No answers yet. Your scores, streak, and weakest area will show up here after your first practice.</p>
-        <a className="btn" href="/interview">Start a mock interview</a>
-      </section>
+      <>
+        <section className="hero" style={{ paddingBottom: 8 }}>
+          <h1>Your progress</h1>
+          <p className="lead">No answers yet. Your scores, streak, and weakest area will show up here after your first practice.</p>
+        </section>
+        {levelBlock}
+        <div className="row" style={{ marginTop: 12 }}>
+          <a className="btn" href="/study">Start studying</a>
+          <a className="btn ghost" href="/interview">Practice a question</a>
+        </div>
+        {badgeBlock}
+      </>
     );
   }
 
@@ -43,6 +90,8 @@ export default function Progress() {
       <section className="hero" style={{ paddingBottom: 8 }}>
         <h1>Your progress</h1>
       </section>
+
+      {levelBlock}
 
       <div className="stats">
         <div className="stat"><b>{attempts.length}</b><span className="muted small">Answers</span></div>
@@ -82,6 +131,8 @@ export default function Progress() {
           ))}
         </ul>
       </div>
+
+      {badgeBlock}
 
       <section style={{ marginTop: 24 }}>
         <h2>History</h2>

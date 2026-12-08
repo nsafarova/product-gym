@@ -18,6 +18,7 @@ export default function Hub() {
   const count = all.filter(has).length;
   const pct = Math.round((count / all.length) * 100);
   const ready = pct >= 60;
+  const nextIdx = steps.findIndex((s) => s.ids.filter(has).length < s.ids.length);
   return (
     <>
       <div className="card" style={{ marginBottom: 14 }}>
@@ -26,18 +27,23 @@ export default function Hub() {
           <span className="muted small">{count} of {all.length} read</span>
         </div>
         <div style={{ height: 10, background: "var(--accent-soft)", borderRadius: 999, marginTop: 10 }}>
-          <div style={{ width: pct + "%", height: 10, background: "var(--accent)", borderRadius: 999 }} />
+          <div style={{ width: pct + "%", height: 10, background: "var(--highlight)", borderRadius: 999 }} />
         </div>
       </div>
-      <div className="grid">
-        {steps.map((s) => {
+      <div className="path">
+        {steps.map((s, idx) => {
           const c = s.ids.filter(has).length;
+          const full = c === s.ids.length;
+          const isNext = nextIdx === idx;
           return (
-            <a key={s.n} href={s.href} className="card link">
-              <span className="pill">Step {s.n}</span>
-              <h2 style={{ marginTop: 10 }}>{s.title}</h2>
-              <p className="muted small">{s.note}</p>
-              <span className="small muted">{c} of {s.ids.length} read</span>
+            <a key={s.n} href={s.href} className={"stop " + (idx % 2 ? "right" : "left")}>
+              <span className={"node" + (full ? " done" : isNext ? " next" : "")}>{full ? "✓" : s.n}</span>
+              <span className="stop-body card link">
+                {isNext && <span className="pill" style={{ marginBottom: 8 }}>{c === 0 ? "Start here" : "Keep going"}</span>}
+                <h2 style={{ fontSize: "1.1rem" }}>{s.title}</h2>
+                <p className="muted small" style={{ marginBottom: 6 }}>{s.note}</p>
+                <span className="small muted">{c} of {s.ids.length} read</span>
+              </span>
             </a>
           );
         })}

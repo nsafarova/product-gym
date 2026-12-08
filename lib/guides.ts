@@ -3,6 +3,7 @@ export type Guide = {
   type: "product" | "metrics" | "behavioral" | "strategy" | "execution";
   title: string;
   intro: string;
+  whyAsked: string;
   looksLike: string[];
   approach: { title: string; detail: string }[];
   frameworks: string[]; // framework slugs
@@ -56,6 +57,7 @@ export const GUIDES: Guide[] = [
     slug: "product-sense",
     type: "product",
     title: "Product Sense Answers",
+    whyAsked: "Product sense is the closest thing to the real job. They want to see whether you start from a person with a real problem, make a choice between options, and explain what you gave up.",
     intro: "Show that you can find a real user problem and shape a thoughtful solution. This is the round most people fear and the one where structure helps most.",
     looksLike: [
       "Design a product for X.",
@@ -97,6 +99,7 @@ export const GUIDES: Guide[] = [
     slug: "metrics",
     type: "metrics",
     title: "Metrics and Analytics Answers",
+    whyAsked: "Every PM is judged on numbers. They want to see that you can say what success means, pick a metric that is hard to fake, and stay calm when a number moves for no obvious reason.",
     intro: "Show that you can define success and debug a number. Interviewers look for clear thinking about what a metric means and what it can hide.",
     looksLike: [
       "How would you measure the success of Netflix Profiles?",
@@ -137,6 +140,7 @@ export const GUIDES: Guide[] = [
     slug: "behavioral",
     type: "behavioral",
     title: "Behavioral Answers",
+    whyAsked: "Past behavior is the best predictor they have. They listen for what you personally did, how you worked with others, and what you changed after it went wrong.",
     intro: "Show who you are through real stories. Interviewers are checking ownership, collaboration, learning, and how you handle pressure.",
     looksLike: [
       "Tell me about a time you disagreed with a teammate.",
@@ -177,6 +181,7 @@ export const GUIDES: Guide[] = [
     slug: "strategy",
     type: "strategy",
     title: "Strategy Answers",
+    whyAsked: "Strategy questions test whether you can zoom out. They want a clear view of the market, an honest read of the company's strengths, and a recommendation you will commit to.",
     intro: "Show that you can think about markets, competitors, and company advantage, and still land on a clear recommendation.",
     looksLike: [
       "Should Spotify launch a podcast studio?",
@@ -216,6 +221,7 @@ export const GUIDES: Guide[] = [
     slug: "execution",
     type: "execution",
     title: "Execution Answers",
+    whyAsked: "PMs rarely have enough time or people. They want to see how you prioritize, say no, handle a launch risk, and keep a team moving when things slip.",
     intro: "Show that you can prioritize, make tradeoffs with limited time and people, and get things shipped.",
     looksLike: [
       "You have three features and one engineering team. How do you decide?",
