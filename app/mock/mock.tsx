@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CRITERIA, QUESTIONS, TYPE_LABEL, type QType, type Question } from "@/lib/content";
 import { useAttempts, type Attempt } from "@/lib/store";
 import { useStudy } from "@/lib/study";
+import ReviewView from "../review";
 
 type Format = { id: string; name: string; blurb: string; mix: QType[]; secs: number };
 
@@ -14,7 +15,7 @@ const FORMATS: Format[] = [
   { id: "analytical", name: "Analytical block", blurb: "3 metrics and execution questions.", mix: ["metrics", "execution", "metrics"], secs: 240 },
 ];
 
-type Item = { q: Question; answer: string; result?: Pick<Attempt, "scores" | "total" | "tips" | "sample" | "mode"> };
+type Item = { q: Question; answer: string; result?: Pick<Attempt, "scores" | "total" | "tips" | "sample" | "mode" | "review"> };
 
 function build(mix: QType[], seen: Set<string>): Question[] {
   const used = new Set<string>();
@@ -70,7 +71,7 @@ export default function Mock() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not score this answer. Try again.");
-      const result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode };
+      const result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode, review: data.review };
       add({
         id: crypto.randomUUID(),
         questionId: cur.q.id,
@@ -163,10 +164,7 @@ export default function Mock() {
               <b>{idx + 1}. {TYPE_LABEL[x.q.type]}</b> · {x.result?.total ?? 0} / 25
               <div className="small muted">{x.q.prompt}</div>
             </summary>
-            <h3 style={{ marginTop: 12 }}>What to improve</h3>
-            <ul className="clean">{x.result?.tips.map((t, k) => <li key={k}>{t}</li>)}</ul>
-            <h3>A stronger answer</h3>
-            <p className="small" style={{ whiteSpace: "pre-wrap" }}>{x.result?.sample}</p>
+            {x.result && <ReviewView d={x.result} sampleTitle="A stronger answer" />}
           </details>
         ))}
 

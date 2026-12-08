@@ -4,6 +4,13 @@ import { useEffect, useState, useCallback } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 
+export type Review = {
+  summary: string;
+  reasons: Record<string, string>;
+  strengths: string[];
+  mistakes: { quote?: string; problem: string; fix: string }[];
+};
+
 export type Attempt = {
   id: string;
   questionId: string;
@@ -17,6 +24,7 @@ export type Attempt = {
   mode: "ai" | "demo";
   at: string;
   note?: string;
+  review?: Review;
 };
 
 const KEY = "pmpq.attempts.v1";
@@ -52,6 +60,7 @@ type Row = {
   mode: string;
   created_at: string;
   note?: string | null;
+  review?: Review | null;
 };
 
 const toRow = (a: Attempt) => ({
@@ -67,6 +76,7 @@ const toRow = (a: Attempt) => ({
   mode: a.mode,
   created_at: a.at,
   note: a.note ?? "",
+  review: a.review ?? null,
 });
 
 const fromRow = (r: Row): Attempt => ({
@@ -82,6 +92,7 @@ const fromRow = (r: Row): Attempt => ({
   mode: r.mode === "ai" ? "ai" : "demo",
   at: r.created_at,
   note: r.note ?? "",
+  review: r.review ?? undefined,
 });
 
 const byNewest = (a: Attempt, b: Attempt) => (a.at < b.at ? 1 : -1);

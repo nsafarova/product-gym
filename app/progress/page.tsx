@@ -1,5 +1,6 @@
 "use client";
 
+import ReviewView from "../review";
 import { useState } from "react";
 import { CRITERIA, TYPE_LABEL, type QType } from "@/lib/content";
 import { useAttempts, streak, xp, type Attempt } from "@/lib/store";
@@ -192,25 +193,7 @@ function HistoryItem({ a, prev, setNote }: { a: Attempt; prev?: Attempt; setNote
       <div style={{ marginTop: 12 }}>
         <h3>Your answer</h3>
         <p className="small" style={{ whiteSpace: "pre-wrap" }}>{a.answer}</p>
-        <h3>Scores</h3>
-        {CRITERIA.map((c) => (
-          <div className="crit" key={c.key}>
-            <div className="crit-top"><span>{c.label}</span><span>{a.scores[c.key] ?? 1} / 5</span></div>
-            <div className="bar"><i style={{ width: `${((a.scores[c.key] ?? 1) / 5) * 100}%` }} /></div>
-          </div>
-        ))}
-        {a.tips.length > 0 && (
-          <>
-            <h3 style={{ marginTop: 12 }}>What to improve</h3>
-            <ul className="small">{a.tips.map((t) => <li key={t}>{t}</li>)}</ul>
-          </>
-        )}
-        {a.sample && (
-          <>
-            <h3>A stronger answer</h3>
-            <p className="small">{a.sample}</p>
-          </>
-        )}
+        <ReviewView d={a} sampleTitle="A stronger answer" />
         <h3>What I would change</h3>
         <textarea
           style={{ minHeight: 80 }}

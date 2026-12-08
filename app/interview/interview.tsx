@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CRITERIA, QUESTIONS, TYPE_LABEL, getQuestion, type Question } from "@/lib/content";
 import { useAttempts, type Attempt } from "@/lib/store";
+import ReviewView from "../review";
 
 const SECONDS = 180;
 
@@ -60,7 +61,7 @@ export default function Interview() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Something went wrong. Please try again.");
-      const r: Result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode };
+      const r: Result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode, review: data.review };
       add({
         id: crypto.randomUUID(),
         questionId: q.id,
@@ -130,32 +131,8 @@ export default function Interview() {
               Quick scoring is on: scores come from simple keyword checks, not an AI coach.
             </div>
           )}
-          <div className="card">
-            <h2>Score: {result.total} / 25</h2>
-            {CRITERIA.map((c) => {
-              const s = result.scores[c.key] ?? 1;
-              return (
-                <div className="crit" key={c.key}>
-                  <div className="crit-top"><span>{c.label}</span><span>{s} / 5</span></div>
-                  <div className="bar" role="progressbar" aria-valuenow={s} aria-valuemin={0} aria-valuemax={5} aria-label={c.label}>
-                    <i style={{ width: `${(s / 5) * 100}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="card" style={{ marginTop: 12 }}>
-            <h3>What to improve</h3>
-            <ul className="clean">
-              {result.tips.map((t, i) => <li key={i}>{t}</li>)}
-            </ul>
-          </div>
-
-          <div className="card" style={{ marginTop: 12 }}>
-            <h3>A stronger answer</h3>
-            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{result.sample}</p>
-          </div>
+          <div className="card"><h2 style={{ margin: 0 }}>Score: {result.total} / 25</h2></div>
+          <ReviewView d={result} />
 
           <div className="row" style={{ marginTop: 16 }}>
             <button className="btn" onClick={next}>Next question</button>
