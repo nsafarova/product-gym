@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CRITERIA, QUESTIONS, TYPE_LABEL, type QType, type Question } from "@/lib/content";
 import { useAttempts, type Attempt } from "@/lib/store";
 import { useStudy } from "@/lib/study";
 import ReviewView from "../review";
+import VoiceBox, { type VoiceHandle } from "../voice-box";
+import { analyzeDelivery } from "@/lib/delivery";
 
 type Format = { id: string; name: string; blurb: string; mix: QType[]; secs: number };
 
@@ -32,6 +34,7 @@ function build(mix: QType[], seen: Set<string>): Question[] {
 export default function Mock() {
   const { attempts, add } = useAttempts();
   const { done } = useStudy();
+  const voice = useRef<VoiceHandle>(null);
   const [fmt, setFmt] = useState<Format | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [i, setI] = useState(0);
@@ -61,6 +64,7 @@ export default function Mock() {
   async function submit() {
     if (!fmt) return;
     const cur = items[i];
+    voice.current?.stop();
     setError("");
     setLoading(true);
     try {
@@ -71,7 +75,10 @@ export default function Mock() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not score this answer. Try again.");
-      const result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode, review: data.review };
+      const spoken = voice.current?.seconds() ?? 0;
+      const review = data.review ? { ...data.review, delivery: spoken >= 10 ? analyzeDelivery(answer, spoken) : undefined } : undefined;
+      voice.current?.reset();
+      const result = { scores: data.scores, total: data.total, tips: data.tips, sample: data.sample, mode: data.mode, review };
       add({
         id: crypto.randomUUID(),
         questionId: cur.q.id,
@@ -196,11 +203,12 @@ export default function Mock() {
         <div style={{ width: `${(i / items.length) * 100}%`, height: 6, background: "var(--accent)", borderRadius: 999 }} />
       </div>
       <h1 style={{ fontSize: "1.6rem" }}>{cur.q.prompt}</h1>
-      <label htmlFor="mans" className="small muted">Your answer</label>
-      <textarea
+      <VoiceBox
+        ref={voice}
         id="mans"
         value={answer}
-        onChange={(e) => setAnswer(e.target.value)}
+        onChange={setAnswer}
+        label="Your answer"
         placeholder="Answer as you would in the room. State your structure first."
       />
       {error && <p className="err" role="alert">{error}</p>}

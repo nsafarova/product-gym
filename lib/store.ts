@@ -3,13 +3,20 @@
 import { useEffect, useState, useCallback } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import type { Delivery } from "./delivery";
 
 export type Review = {
   summary: string;
   reasons: Record<string, string>;
   strengths: string[];
   mistakes: { quote?: string; problem: string; fix: string }[];
+  plan?: string;
+  planCheck?: string;
+  delivery?: Delivery;
+  followups?: FollowUp[];
 };
+
+export type FollowUp = { q: string; reply: string; verdict: "strong" | "ok" | "weak"; feedback: string; better: string };
 
 export type Attempt = {
   id: string;
@@ -171,6 +178,16 @@ export function useAttempts() {
     [user]
   );
 
+  const setReview = useCallback(
+    (id: string, review: Review) => {
+      const list = readLocal().map((a) => (a.id === id ? { ...a, review } : a));
+      writeLocal(list);
+      setAttempts(list);
+      if (supabase && user) void supabase.from("gym_attempts").update({ review }).eq("id", id).eq("user_id", user.id);
+    },
+    [user]
+  );
+
   const clear = useCallback(() => {
     try {
       localStorage.removeItem(KEY);
@@ -183,7 +200,7 @@ export function useAttempts() {
     }
   }, [user]);
 
-  return { attempts, add, setNote, clear, ready, user, cloud: Boolean(supabase) };
+  return { attempts, add, setNote, setReview, clear, ready, user, cloud: Boolean(supabase) };
 }
 
 export function dayKey(iso: string) {

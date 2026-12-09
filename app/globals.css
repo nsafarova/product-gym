@@ -121,3 +121,17 @@ p.small > a.muted { display: inline-block; padding: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 
 .field { width: 100%; padding: 10px 12px; margin: 4px 0 10px; font: inherit; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; }
+
+/* voice + follow ups */
+.mic { padding: 6px 12px; font-size: .85rem; }
+.mic.on { background: var(--highlight); border-color: var(--highlight); color: #fff; }
+.rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--highlight); margin-right: 6px; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.verdict { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.verdict.strong { background: #e3f4ec; color: #1a7f56; }
+.verdict.ok { background: var(--accent-soft); color: var(--ink); }
+.verdict.weak { background: #fde7dc; color: #a2441a; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.stat { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.stat b { display: block; font-size: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }

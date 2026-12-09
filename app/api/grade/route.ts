@@ -8,6 +8,7 @@ type Review = {
   reasons: Record<string, string>;
   strengths: string[];
   mistakes: { quote?: string; problem: string; fix: string }[];
+  planCheck?: string;
 };
 
 type Graded = {
@@ -101,6 +102,7 @@ Return ONLY valid JSON with this exact shape and no extra text:
  "mistakes": [{"quote": "exact words copied from the answer, under 20 words", "problem": "what is wrong and why it hurts", "fix": "a better way to say or do it"}],
  "summary": "two sentences: overall verdict and the single biggest fix",
  "tips": ["specific next step"],
+ "plan_check": "only if a plan is given: 1 to 2 sentences on whether the answer followed the plan, and what the plan missed; otherwise empty string",
  "sample": "the candidate's own answer rewritten and improved, keeping their ideas and examples, about 150 to 220 words"
 }
 Rules:
@@ -144,23 +146,24 @@ function toGraded(text: string, answer: string): Graded {
     tips: tips.length ? tips : ["Add a specific user, a clear recommendation, and a success metric."],
     sample: String(parsed?.sample ?? ""),
     mode: "ai",
-    review: { summary: String(parsed?.summary ?? ""), reasons, strengths, mistakes },
+    review: { summary: String(parsed?.summary ?? ""), reasons, strengths, mistakes, planCheck: String(parsed?.plan_check ?? "") || undefined },
   };
 }
 
-function userMessage(question: string, hint: string, answer: string) {
-  return `Interview question: ${question}\nCoaching hint: ${hint}\n\nCandidate answer:\n<answer>\n${answer}\n</answer>`;
+function userMessage(question: string, hint: string, answer: string, planText = "") {
+  const plan = planText ? `\n\nCandidate's plan written before answering:\n<plan>\n${planText}\n</plan>` : "";
+  return `Interview question: ${question}\nCoaching hint: ${hint}${plan}\n\nCandidate answer:\n<answer>\n${answer}\n</answer>`;
 }
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-async function geminiGrade(question: string, hint: string, answer: string, apiKey: string): Promise<Graded> {
+async function geminiGrade(question: string, hint: string, answer: string, apiKey: string, plan = ""): Promise<Graded> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ role: "user", parts: [{ text: userMessage(question, hint, answer) }] }],
+      contents: [{ role: "user", parts: [{ text: userMessage(question, hint, answer, plan) }] }],
       generationConfig: { temperature: 0.2, maxOutputTokens: 4000, responseMimeType: "application/json" },
     }),
   });
@@ -170,7 +173,7 @@ async function geminiGrade(question: string, hint: string, answer: string, apiKe
   return toGraded(text, answer);
 }
 
-async function aiGrade(question: string, hint: string, answer: string, apiKey: string): Promise<Graded> {
+async function aiGrade(question: string, hint: string, answer: string, apiKey: string, plan = ""): Promise<Graded> {
   const system = SYSTEM;
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -187,7 +190,7 @@ async function aiGrade(question: string, hint: string, answer: string, apiKey: s
       messages: [
         {
           role: "user",
-          content: userMessage(question, hint, answer),
+          content: userMessage(question, hint, answer, plan),
         },
       ],
     }),
@@ -211,7 +214,7 @@ function limited(ip: string) {
 export async function POST(req: Request) {
   const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
   if (limited(ip)) return NextResponse.json({ error: "Too many answers in the last hour. Take a break and try again soon." }, { status: 429 });
-  let body: { questionId?: string; answer?: string };
+  let body: { questionId?: string; answer?: string; plan?: string };
   try {
     body = await req.json();
   } catch {
@@ -224,12 +227,13 @@ export async function POST(req: Request) {
   if (answer.length < 20) return NextResponse.json({ error: "Please write a longer answer." }, { status: 400 });
   if (answer.length > 6000) return NextResponse.json({ error: "Answer is too long (6000 character limit)." }, { status: 400 });
 
+  const plan = String(body.plan ?? "").trim().slice(0, 1500);
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
   let graded: Graded;
   try {
-    if (anthropicKey) graded = await aiGrade(q.prompt, q.hint, answer, anthropicKey);
-    else if (geminiKey) graded = await geminiGrade(q.prompt, q.hint, answer, geminiKey);
+    if (anthropicKey) graded = await aiGrade(q.prompt, q.hint, answer, anthropicKey, plan);
+    else if (geminiKey) graded = await geminiGrade(q.prompt, q.hint, answer, geminiKey, plan);
     else graded = demoGrade(answer);
   } catch {
     graded = demoGrade(answer);

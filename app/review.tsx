@@ -1,12 +1,54 @@
 import { CRITERIA } from "@/lib/content";
-import type { Review } from "@/lib/store";
+import type { Review, FollowUp } from "@/lib/store";
+import type { Delivery } from "@/lib/delivery";
 
 type Data = { scores: Record<string, number>; tips: string[]; sample: string; review?: Review };
 
-export default function ReviewView({ d, sampleTitle = "Your answer, improved" }: { d: Data; sampleTitle?: string }) {
+export function DeliveryView({ v }: { v: Delivery }) {
+  const mins = `${Math.floor(v.seconds / 60)}:${String(v.seconds % 60).padStart(2, "0")}`;
+  return (
+    <div className="card" style={{ marginTop: 12 }}>
+      <h3>How you sounded</h3>
+      <div className="stats">
+        <div className="stat"><b>{mins}</b><span className="small muted">speaking time</span></div>
+        <div className="stat"><b>{v.wpm}</b><span className="small muted">words per minute</span></div>
+        <div className="stat"><b>{v.fillerTotal}</b><span className="small muted">filler words</span></div>
+        <div className="stat"><b>{v.structureFirst ? "Yes" : "No"}</b><span className="small muted">structure up front</span></div>
+      </div>
+      {v.fillers.length > 0 && (
+        <p className="small muted" style={{ marginTop: 0 }}>
+          Fillers: {v.fillers.map((f) => `"${f.word}" ×${f.count}`).join(", ")}. Speech to text drops some "um"s, so the real count may be higher.
+        </p>
+      )}
+      <ul className="clean">{v.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+    </div>
+  );
+}
+
+export function FollowUpItem({ f, n }: { f: FollowUp; n: number }) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <p style={{ margin: "0 0 6px" }}><b>Follow up {n}:</b> {f.q}</p>
+      <p className="small" style={{ margin: "0 0 6px", whiteSpace: "pre-wrap", padding: "6px 10px", background: "var(--accent-soft)", borderRadius: 8 }}>{f.reply}</p>
+      <p className="small" style={{ margin: "0 0 6px" }}>
+        <span className={`verdict ${f.verdict}`}>{f.verdict === "strong" ? "Strong" : f.verdict === "ok" ? "Okay" : "Needs work"}</span> {f.feedback}
+      </p>
+      {f.better && <p className="small" style={{ margin: 0, color: "#1a7f56" }}><b>Stronger reply:</b> {f.better}</p>}
+    </div>
+  );
+}
+
+export default function ReviewView({ d, sampleTitle = "Your answer, improved", hideFollowups = false }: { d: Data; sampleTitle?: string; hideFollowups?: boolean }) {
   const r = d.review;
   return (
     <>
+      {r?.plan && (
+        <div className="card" style={{ marginTop: 12 }}>
+          <h3>Your plan</h3>
+          <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.plan}</p>
+          {r.planCheck && <p className="small" style={{ margin: "8px 0 0" }}><b>Plan vs answer:</b> {r.planCheck}</p>}
+        </div>
+      )}
       {r?.summary && (
         <div className="card" style={{ marginTop: 12 }}>
           <p style={{ margin: 0 }}>{r.summary}</p>
@@ -54,10 +96,19 @@ export default function ReviewView({ d, sampleTitle = "Your answer, improved" }:
         </div>
       )}
 
+      {r?.delivery && <DeliveryView v={r.delivery} />}
+
       <div className="card" style={{ marginTop: 12 }}>
         <h3>Next steps</h3>
         <ul className="clean">{d.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
       </div>
+
+      {!hideFollowups && r?.followups && r.followups.length > 0 && (
+        <div className="card" style={{ marginTop: 12 }}>
+          <h3>Follow up questions</h3>
+          {r.followups.map((f, i) => <FollowUpItem key={i} f={f} n={i + 1} />)}
+        </div>
+      )}
 
       {d.sample && (
         <div className="card" style={{ marginTop: 12 }}>
